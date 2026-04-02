@@ -834,7 +834,7 @@
     document.getElementById('loadingOverlay').classList.add('visible');
 
     // ★ EmailJS 초기화
-    emailjs.init(EMAILJS_PUBLIC_KEY);
+    emailjs.init("SbB05dpJbwNsTtFII");
 
     /* ----------------------------------------------------------
        EmailJS 템플릿에 전달할 데이터 목록
@@ -861,7 +861,7 @@
       )
     };
 
-    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+    emailjs.send("service_uftq6r8", "template_xrujwcm", templateParams)
       .then(() => {
         document.getElementById('loadingOverlay').classList.remove('visible');
         showSection('sectionDone');
@@ -872,7 +872,8 @@
         errorEl.classList.add('visible');
       });
   }
-
+  
 </script>
+  
 </body>
 </html>
