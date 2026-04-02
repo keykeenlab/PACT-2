@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PACT2 양육태도 검사</title>
+
+  <!-- EmailJS CDN -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <!-- Google Fonts: 고급스럽고 차분한 서체 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================
+       CSS 변수 – 색상, 간격 등 전체 테마 설정
+    ===================================================== */
+    :root {
+      --bg:          #f8f5f0;        /* 전체 배경 – 아이보리 */
+      --surface:     #ffffff;        /* 카드 배경 – 화이트 */
+      --border:      #e4ddd4;        /* 구분선 */
+      --accent:      #7a6a58;        /* 강조색 – 따뜻한 갈회색 */
+      --accent-dark: #4e4035;        /* 강조색 어둡게 */
+      --text-main:   #2f2823;        /* 주요 텍스트 */
+      --text-sub:    #7a716a;        /* 보조 텍스트 */
+      --selected-bg: #ede8e1;        /* 선택된 항목 배경 */
+      --progress-bg: #e4ddd4;        /* 진행바 배경 */
+      --radius:      12px;
+      --shadow:      0 2px 16px rgba(60,40,20,0.07);
+    }
+
+    /* =====================================================
+       기본 초기화 & 레이아웃
+    ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+      line-height: 1.7;
+      min-height: 100vh;
+      padding: 40px 16px 80px;
+    }
+
+    /* 전체 컨테이너 */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* 헤더 */
+    .header {
+      text-align: center;
+      padding: 48px 0 36px;
+    }
+    .header-label {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .header p {
+      font-size: 14px;
+      color: var(--text-sub);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+    .header-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.4;
+      margin: 24px auto 0;
+    }
+
+    /* =====================================================
+       카드 공통 스타일
+    ===================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 32px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 520px) {
+      .card { padding: 28px 20px; }
+    }
+
+    .card-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* =====================================================
+       개인정보 입력 폼
+    ===================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+    label .required {
+      color: #b07a5a;
+      margin-left: 3px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    input::placeholder { color: #bab4ad; }
+
+    /* 안내 박스 */
+    .info-box {
+      background: #f3efe8;
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.8;
+    }
+
+    /* =====================================================
+       진행률 바
+    ===================================================== */
+    .progress-wrap {
+      margin-bottom: 24px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+    .progress-bar-bg {
+      height: 4px;
+      background: var(--progress-bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    /* =====================================================
+       문항 카드
+    ===================================================== */
+    .question-number {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    .question-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 26px;
+      line-height: 1.7;
+    }
+
+    /* 선택지 – 라디오 버튼 커스텀 */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 18px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+    .option-label:hover {
+      background: var(--selected-bg);
+    }
+    .option-label.selected {
+      background: var(--selected-bg);
+      border-color: var(--accent);
+    }
+    /* 숨긴 기본 라디오 */
+    .option-label input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    /* 커스텀 원형 체크 */
+    .option-circle {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s;
+    }
+    .option-label.selected .option-circle {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .option-circle::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .option-label.selected .option-circle::after {
+      opacity: 1;
+    }
+    .option-score {
+      font-size: 11px;
+      color: var(--text-sub);
+      min-width: 24px;
+      font-weight: 500;
+    }
+    .option-text {
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    /* =====================================================
+       네비게이션 버튼
+    ===================================================== */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 13px 28px;
+      border-radius: 9px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.82; }
+    .btn:active { opacity: 0.68; }
+
+    .btn-primary {
+      background: var(--accent-dark);
+      color: #fff;
+      min-width: 120px;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+    .btn-submit {
+      background: var(--accent-dark);
+      color: #fff;
+      width: 100%;
+      padding: 16px;
+      font-size: 15px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    /* =====================================================
+       오류 메시지
+    ===================================================== */
+    .error-msg {
+      font-size: 13px;
+      color: #b05a3a;
+      margin-top: 8px;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    .field-error {
+      border-color: #c8806a !important;
+    }
+
+    /* =====================================================
+       제출 완료 화면
+    ===================================================== */
+    .complete-screen {
+      text-align: center;
+      padding: 64px 24px;
+    }
+    .complete-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #ede8e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+    }
+    .complete-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke: var(--accent);
+    }
+    .complete-screen h2 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+    .complete-screen p {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.9;
+    }
+
+    /* 로딩 오버레이 */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(248,245,240,0.8);
+      z-index: 99;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+    .loading-overlay.visible { display: flex; }
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 섹션 전환 */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* 모바일 여백 */
+    @media (max-width: 400px) {
+      body { padding: 24px 12px 60px; }
+      .question-text { font-size: 15px; }
+      .option-text { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 로딩 오버레이 -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <span>제출 중입니다...</span>
+</div>
+
+<div class="container">
+
+  <!-- ====================================================
+       헤더 (항상 표시)
+  ==================================================== -->
+  <header class="header">
+    <p class="header-label">KeyKeen Academy</p>
+    <h1>PACT2 양육태도 검사</h1>
+    <p>
+      본 검사는 자녀의 성장 지원을 위한 부모 양육태도 평가입니다.<br>
+      솔직하게 응답해 주시면 됩니다. 소요 시간은 약 10~15분입니다.
+    </p>
+    <div class="header-divider"></div>
+  </header>
+
+  <!-- ====================================================
+       섹션 1: 개인정보 입력
+  ==================================================== -->
+  <div class="section active" id="sectionInfo">
+
+    <div class="info-box">
+      📋 &nbsp;모든 항목은 필수 입력 사항입니다.<br>
+      수집된 정보는 검사 분석 목적으로만 사용되며, 외부에 제공되지 않습니다.
+    </div>
+
+    <div class="card">
+      <div class="card-title">기본 정보 입력</div>
+
+      <div class="form-grid">
+
+        <!-- 자녀 이름 -->
+        <div class="form-group">
+          <label for="childName">이름 <span class="required">*</span></label>
+          <input type="text" id="childName" placeholder="예: 김키킨" />
+        </div>
+
+        <!-- 생년월일 -->
+        <div class="form-group">
+          <label for="birthdate">생년월일 <span class="required">*</span></label>
+          <input type="text" id="birthdate" placeholder="예: 20160101" maxlength="8" />
+        </div>
+
+        <!-- 학년 -->
+        <div class="form-group">
+          <label for="grade">학년 <span class="required">*</span></label>
+          <input type="text" id="grade" placeholder="예: 5학년" />
+        </div>
+
+        <!-- 학교명 -->
+        <div class="form-group">
+          <label for="school">학교명 <span class="required">*</span></label>
+          <input type="text" id="school" placeholder="예: 키킨초등학교" />
+        </div>
+
+        <!-- 연락처 -->
+        <div class="form-group">
+          <label for="phone">연락처 <span class="required">*</span></label>
+          <input type="tel" id="phone" placeholder="예: 010-1234-5678" />
+        </div>
+
+        <!-- 이메일 -->
+        <div class="form-group">
+          <label for="parentEmail">이메일 <span class="required">*</span></label>
+          <input type="email" id="parentEmail" placeholder="예: parent@email.com" />
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <p class="error-msg" id="infoError">⚠ 모든 항목을 빠짐없이 입력해 주세요.</p>
+
+      <div style="margin-top: 28px;">
+        <button class="btn btn-submit" onclick="startSurvey()">검사 시작하기</button>
+      </div>
+    </div>
+  </div><!-- /sectionInfo -->
+
+
+  <!-- ====================================================
+       섹션 2: 문항 응답
+  ==================================================== -->
+  <div class="section" id="sectionQuestions">
+
+    <!-- 진행률 바 -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>진행률</span>
+        <span id="progressText">1 / 50</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill" style="width: 2%;"></div>
+      </div>
+    </div>
+
+    <!-- 문항 카드 -->
+    <div class="card">
+      <div class="question-number" id="questionNumber">문항 1</div>
+      <div class="question-text" id="questionText"></div>
+
+      <div class="options" id="optionsList"></div>
+
+      <p class="error-msg" id="questionError">⚠ 선택지를 골라주세요.</p>
+
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" id="prevBtn" onclick="prevQuestion()">← 이전</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">다음 →</button>
+      </div>
+    </div>
+
+  </div><!-- /sectionQuestions -->
+
+
+  <!-- ====================================================
+       섹션 3: 최종 제출 확인
+  ==================================================== -->
+  <div class="section" id="sectionSubmit">
+    <div class="card">
+      <div class="card-title">검사 완료</div>
+      <p style="font-size:14px; color:var(--text-sub); line-height:1.9; margin-bottom:24px;">
+        모든 문항에 응답하셨습니다.<br>
+        아래 버튼을 눌러 검사를 최종 제출해 주세요.
+      </p>
+      <p class="error-msg" id="submitError">⚠ 제출 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.</p>
+      <button class="btn btn-submit" onclick="submitSurvey()">검사 제출하기</button>
+      <div style="margin-top:12px;">
+        <button class="btn btn-ghost" style="width:100%;" onclick="goBackToQuestions()">← 응답 확인하기</button>
+      </div>
+    </div>
+  </div><!-- /sectionSubmit -->
+
+
+  <!-- ====================================================
+       섹션 4: 제출 완료
+  ==================================================== -->
+  <div class="section" id="sectionDone">
+    <div class="card">
+      <div class="complete-screen">
+        <div class="complete-icon">
+          <!-- 체크 아이콘 -->
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+        </div>
+        <h2>검사가 정상적으로 제출되었습니다.</h2>
+        <p>
+          입력해 주셔서 감사합니다.<br>
+          결과는 담당 전문가 검토 후 안내드리겠습니다.
+        </p>
+      </div>
+    </div>
+  </div><!-- /sectionDone -->
+
+</div><!-- /container -->
+
+
+<script>
+  /* ==============================================================
+     ★ 여기에 EmailJS 설정값을 입력하세요
+     
+     사용 방법:
+     1. https://www.emailjs.com 에 가입 후 로그인
+     2. Account > API Keys 에서 Public Key 복사 → YOUR_PUBLIC_KEY 에 붙여넣기
+     3. Email Services 메뉴에서 서비스 생성 후 Service ID 복사 → YOUR_SERVICE_ID 에 붙여넣기
+     4. Email Templates 메뉴에서 템플릿 생성 후 Template ID 복사 → YOUR_TEMPLATE_ID 에 붙여넣기
+  ============================================================== */
+  const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';   // ← 여기에 Public Key 입력
+  const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // ← 여기에 Service ID 입력
+  const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // ← 여기에 Template ID 입력
+
+
+  /* ==============================================================
+     ★ 문항 목록 – 텍스트만 수정하면 됩니다
+     
+     형식: { text: "문항 내용" }
+     총 50개를 유지해 주세요.
+     나중에 실제 PACT2 문항으로 교체하실 때 text 값만 바꾸면 됩니다.
+  ============================================================== */
+  const questions = [
+    { text: "자녀가 실패했을 때, 위로하며 다음 기회를 준비하도록 돕는다." },
+    { text: "자녀가 학습 목표를 초과 달성했을 때, 스스로 다음 목표를 설정하도록 유도한다." },
+    { text: "자녀가 규칙을 이해하지 못할 때, 이유를 명확히 설명한다." },
+    { text: "자녀가 학습 계획을 세울 때, 자율성을 존중하며 필요한 지원을 제공한다." },
+    { text: "자녀가 학습 성과를 내지 못했을 때, 성과보다 과정의 의미를 강조한다." },
+    { text: "자녀가 좌절감을 느낄 때, 이유를 듣고 감정을 인정하며 위로한다." },
+    { text: "자녀가 도전을 회피하려 할 때, 반드시 도전하도록 강하게 설득한다." },
+    { text: "자녀가 새로운 것을 시도하려 할 때, 적극적으로 격려한다." },
+    { text: "자녀가 학습 태도를 소홀히 할 때, 학습 태도와 그 중요성에 대해 대화한다." },
+    { text: "자녀가 노는 시간을 보내려 할 때, 정해진 학습을 우선하도록 요구한다." },
+    { text: "자녀가 친구와 시간을 보내려 할 때, 학습을 우선하도록 요구한다." },
+    { text: "자녀가 실패했을 때, 실패를 성장의 기회로 받아들일 수 있도록 돕는다." },
+    { text: "자녀가 학습 시간 관리를 못할 때, 시간의 중요성을 설명한다." },
+    { text: "자녀가 자신의 학습 성과를 과소평가할 때, 긍정적인 피드백을 준다." },
+    { text: "자녀가 잘못된 행동을 반복했을 때, 원인을 설명하며 개선을 돕는다." },
+    { text: "자녀가 학습 목표를 낮게 설정했을 때, 스스로 목표를 조정할 수 있도록 돕는다." },
+    { text: "자녀가 학습 중 쉬고 싶어할 때, 쉬는 시간을 조정한다." },
+    { text: "자녀가 성과를 자랑스러워할 때, 다음 목표를 구체적으로 세울 수 있도록 돕는다." },
+    { text: "자녀가 학습 계획을 변경하려 할 때, 필요성을 듣고 협의한다." },
+    { text: "자녀가 학습 목표를 세우지 않을 때, 더 높은 기준을 요구한다." },
+    { text: "자녀가 학습 환경에서 방해를 받을 때, 이를 즉각적으로 해결한다." },
+    { text: "자녀가 새로운 학습 방법을 제안했을 때, 이를 진지하게 검토하고 긍정적으로 반응한다." },
+    { text: "자녀가 학습 태도에 변화를 보일 때, 반응이 일관되지 않다." },
+    { text: "자녀의 학습 결과를 다른 아이들과 비교하며 격려한다." },
+    { text: "자녀가 스트레스를 받을 때, 충분히 공감하며 대화한다." },
+    { text: "자녀가 학습 계획을 자율적으로 정하려 할 때, 이를 세부적으로 지시한다." },
+    { text: "자녀가 학습 성과에 대해 스트레스를 받을 때, 성과의 중요성을 강조한다." },
+    { text: "자녀가 학습 목표를 초과 달성했을 때, 성취에 만족하지 않고 추가적인 기대를 한다." },
+    { text: "자녀가 새로운 규칙을 요청할 때, 이유를 듣고 조정한다." },
+    { text: "자녀가 실패로 실망했을 때, 위로하며 긍정적으로 격려한다." },
+    { text: "자녀가 학습 태도에 변화를 보일 때, 대처 방식이 다르다." },
+    { text: "자녀가 규칙이나 약속을 반복해서 어겼을 때, (예: 휴대폰 제한/외출 금지) 등의 불이익을 준다." },
+    { text: "자녀가 숙제나 학습을 거부할 때, 즉시 불이익(예: 게임·유튜브 금지)을 준다." },
+    { text: "자녀가 학습 태도를 발전시키려고 할 때, 더 큰 기대치를 부여한다." },
+    { text: "자녀가 학습 목표를 초과 달성했을 때, 다음 목표를 제안한다." },
+    { text: "자녀가 학습에 집중을 못할 때, 개입 여부가 매번 다르다." },
+    { text: "자녀가 도전을 두려워할 때, 도전의 장점을 명확히 설명한다." },
+    { text: "자녀가 학습 중 쉬고 싶어할 때, 계획한 시간을 조정한다." },
+    { text: "자녀가 학습 성과에 대해 자랑스러워할 때, 긍정적으로 반응한다." },
+    { text: "자녀가 학습 목표를 초과 달성했을 때, 추가적인 기대를 부여한다." },
+    { text: "자녀가 학습 결과에 만족하지 못할 때, 노력보다 과정에서 배운 점을 되돌아보도록 유도한다." },
+    { text: "자녀가 학습 계획을 어겼을 때, 대처 방식이 상황마다 달라진다." },
+    { text: "자녀가 규칙을 어겼을 때, 이유를 묻고 다시 설명한다." },
+    { text: "자녀가 성취하지 못한 결과를 다른 아이들과 비교한다." },
+    { text: "자녀가 학습 목표를 세우지 못할 때, 일관된 지침 없이 반응한다." },
+    { text: "자녀가 자신의 학습 성과를 과소평가할 때, 구체적인 예시를 들어 더 높은 기준을 제시한다." },
+    { text: "자녀가 학습 중 노력하지 않을 때, 문제를 파악하고 해결한다." },
+    { text: "자녀가 학습에서 주도권을 가지려 할 때, 이를 통제한다." },
+    { text: "자녀의 학습에 항상 결과를 강조한다." },
+    { text: "자녀가 학습 성과를 내지 못했을 때, 더 높은 노력을 요구한다." }
+  ];
+  // ★ 문항 끝 – 위에서 text 내용만 교체하면 됩니다
+
+
+  /* ==============================================================
+     선택지 텍스트 (1~5점)
+  ============================================================== */
+  const optionLabels = [
+    { score: 1, text: '전혀 그렇지 않다' },
+    { score: 2, text: '그렇지 않은 편이다' },
+    { score: 3, text: '보통이다' },
+    { score: 4, text: '그런 편이다' },
+    { score: 5, text: '매우 그렇다' }
+  ];
+
+
+  /* ==============================================================
+     상태 변수
+  ============================================================== */
+  let currentIndex = 0;           // 현재 문항 번호 (0-based)
+  let answers = new Array(questions.length).fill(null); // 응답 저장 배열
+
+  // 개인정보 필드 IDs
+  const infoFields = ['childName', 'birthdate', 'grade', 'school', 'phone', 'parentEmail'];
+
+
+  /* ==============================================================
+     섹션 전환 함수
+  ============================================================== */
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+
+  /* ==============================================================
+     개인정보 유효성 검사 후 검사 시작
+  ============================================================== */
+  function startSurvey() {
+    const errorEl = document.getElementById('infoError');
+    let hasError = false;
+
+    // 각 필드 검사
+    infoFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) {
+        el.classList.add('field-error');
+        hasError = true;
+      } else {
+        el.classList.remove('field-error');
+      }
+    });
+
+    if (hasError) {
+      errorEl.classList.add('visible');
+      return;
+    }
+    errorEl.classList.remove('visible');
+
+    // 문항 화면으로 이동
+    currentIndex = 0;
+    renderQuestion(currentIndex);
+    showSection('sectionQuestions');
+  }
+
+
+  /* ==============================================================
+     문항 렌더링
+  ============================================================== */
+  function renderQuestion(index) {
+    const q = questions[index];
+    const total = questions.length;
+
+    // 텍스트 업데이트
+    document.getElementById('questionNumber').textContent = `문항 ${index + 1}`;
+    document.getElementById('questionText').textContent = q.text;
+
+    // 진행률 업데이트
+    const pct = Math.max(2, Math.round(((index + 1) / total) * 100));
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `${index + 1} / ${total}`;
+
+    // 선택지 렌더링
+    const list = document.getElementById('optionsList');
+    list.innerHTML = '';
+    optionLabels.forEach(opt => {
+      const isSelected = answers[index] === opt.score;
+      const label = document.createElement('label');
+      label.className = 'option-label' + (isSelected ? ' selected' : '');
+      label.innerHTML = `
+        <input type="radio" name="q${index}" value="${opt.score}" ${isSelected ? 'checked' : ''} />
+        <span class="option-circle"></span>
+        <span class="option-score">${opt.score}점</span>
+        <span class="option-text">${opt.text}</span>
+      `;
+      // 선택 이벤트
+      label.querySelector('input').addEventListener('change', () => {
+        answers[index] = opt.score;
+        // 선택 표시 갱신
+        document.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+        label.classList.add('selected');
+        // 오류 메시지 숨기기
+        document.getElementById('questionError').classList.remove('visible');
+      });
+      list.appendChild(label);
+    });
+
+    // 이전 버튼 표시 여부
+    document.getElementById('prevBtn').style.visibility = index === 0 ? 'hidden' : 'visible';
+
+    // 마지막 문항이면 "다음" → "완료"
+    const nextBtn = document.getElementById('nextBtn');
+    if (index === total - 1) {
+      nextBtn.textContent = '완료 →';
+    } else {
+      nextBtn.textContent = '다음 →';
+    }
+
+    // 오류 메시지 초기화
+    document.getElementById('questionError').classList.remove('visible');
+  }
+
+
+  /* ==============================================================
+     다음 문항으로 이동
+  ============================================================== */
+  function nextQuestion() {
+    // 선택하지 않은 경우 경고
+    if (answers[currentIndex] === null) {
+      document.getElementById('questionError').classList.add('visible');
+      return;
+    }
+
+    if (currentIndex < questions.length - 1) {
+      currentIndex++;
+      renderQuestion(currentIndex);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      // 마지막 문항 → 제출 확인 화면
+      showSection('sectionSubmit');
+    }
+  }
+
+
+  /* ==============================================================
+     이전 문항으로 이동
+  ============================================================== */
+  function prevQuestion() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion(currentIndex);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+
+  /* ==============================================================
+     제출 화면에서 문항 화면으로 돌아가기
+  ============================================================== */
+  function goBackToQuestions() {
+    showSection('sectionQuestions');
+    renderQuestion(questions.length - 1);
+  }
+
+
+  /* ==============================================================
+     최종 제출 – EmailJS 전송
+  ============================================================== */
+  function submitSurvey() {
+    const errorEl = document.getElementById('submitError');
+    errorEl.classList.remove('visible');
+
+    // 로딩 표시
+    document.getElementById('loadingOverlay').classList.add('visible');
+
+    // ★ EmailJS 초기화
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+
+    /* ----------------------------------------------------------
+       EmailJS 템플릿에 전달할 데이터 목록
+       템플릿에서 {{child_name}}, {{grade}} ... 형태로 사용하세요.
+    ---------------------------------------------------------- */
+    const templateParams = {
+      child_name:   document.getElementById('childName').value.trim(),
+      birthdate:    document.getElementById('birthdate').value.trim(),
+      grade:        document.getElementById('grade').value.trim(),
+      school:       document.getElementById('school').value.trim(),
+      phone:        document.getElementById('phone').value.trim(),
+      parent_email: document.getElementById('parentEmail').value.trim(),
+
+      // 문항 응답 – 1번~50번을 한 블록으로 묶어서 전송
+      // 템플릿에서 {{answers_text}} 변수 하나로 전체를 받을 수 있습니다
+      answers_text: answers.map((val, i) =>
+        `Q${String(i + 1).padStart(2, '0')}: ${val}점`
+      ).join('\n'),
+
+      // 개별 문항도 따로 보내고 싶다면 아래 루프로 추가 가능
+      // (템플릿에서 {{q01}}, {{q02}} ... 으로 사용)
+      ...Object.fromEntries(
+        answers.map((val, i) => [`q${String(i + 1).padStart(2, '0')}`, val])
+      )
+    };
+
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+      .then(() => {
+        document.getElementById('loadingOverlay').classList.remove('visible');
+        showSection('sectionDone');
+      })
+      .catch(err => {
+        console.error('EmailJS error:', err);
+        document.getElementById('loadingOverlay').classList.remove('visible');
+        errorEl.classList.add('visible');
+      });
+  }
+
+</script>
+</body>
+</html>
